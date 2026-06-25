@@ -1,0 +1,32 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Project-level node_modules
+node_modules
+
+# Backend specific
+vuka-pay-backend/node_modules
+vuka-pay-backend/.env
+vuka-pay-backend/*.db
+vuka-pay-backend/*.db-journal
+
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
