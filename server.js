@@ -10,11 +10,12 @@ import { fileURLToPath } from 'url';
 import { sequelize, connectDB } from './db.js';
 
 // Import routes
-import authRoutes from './vuka-pay-backend/routes/auth.js';
-import userRoutes from './vuka-pay-backend/routes/user.js';
-import transactionRoutes from './vuka-pay-backend/routes/transactions.js';
-import paymentRoutes from './vuka-pay-backend/routes/payments.js';
 import adminRoutes from './vuka-pay-backend/routes/admin.js';
+import authRoutes from './vuka-pay-backend/routes/auth.js'; // Assuming this file exists
+import paymentRoutes from './vuka-pay-backend/routes/payments.js';
+import transactionRoutes from './vuka-pay-backend/routes/transactions.js';
+import userRoutes from './vuka-pay-backend/routes/user.js'; // Assuming this file exists
+import withdrawRoutes from './vuka-pay-backend/routes/withdraw.js'; // Assuming this file exists
 
 // Resolve __dirname for ES Modules
 const __filename = fileURLToPath(import.meta.url);
@@ -64,10 +65,17 @@ app.get('/api/health', (req, res) => {
 
 // Use API routes
 app.use('/api/auth', authRoutes); // Authentication routes (register, login)
-app.use('/api/user', userRoutes); // User-specific routes (e.g., get balance)
-app.use('/api/transactions', transactionRoutes); // Transaction routes (e.g., send money)
-app.use('/api/payments', paymentRoutes); // Real payment integrations
 app.use('/api/admin', adminRoutes); // Admin API routes
+app.use('/api/payments', paymentRoutes); // Real payment integrations
+app.use('/api/transactions', transactionRoutes); // Transaction routes (e.g., send money)
+app.use('/api/user', userRoutes); // User-specific routes (e.g., get balance)
+app.use('/api/withdraw', withdrawRoutes);
+
+// Generic Error Handler
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).send('Something broke!');
+});
 
 // SPA fallback: serve index.html for any request that doesn't match an API route or a static file
 app.get('*', (req, res) => {
