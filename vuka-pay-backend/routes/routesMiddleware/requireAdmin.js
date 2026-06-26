@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken'
 
-import { get } from '../../../database.js'
+import { get } from '../../database.js'
 
 export const ADMIN_PERMISSIONS = {
   VIEW_USERS: 'view_users',
