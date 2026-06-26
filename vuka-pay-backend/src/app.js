@@ -37,23 +37,17 @@ app.use('/api/payments', paymentRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/withdraw', withdrawRoutes);
 
-// --- Static Assets & SPA Fallback ---
-// Serve static files from the React app build directory
-app.use(express.static(path.join(__dirname, '../../dist')));
-
-// The "catchall" handler: for any request that doesn't match one above,
-// send back React's index.html file.
-app.get('*', (req, res) => {
-  if (!req.path.startsWith('/api/')) {
-    res.sendFile(path.join(__dirname, '../../dist/index.html'));
-  }
+// --- Health Check (for Render) ---
+app.get('/api/health', (req, res) => {
+  return res.status(200).json({ ok: true });
 });
 
 // --- Generic Error Handler ---
 app.use((err, req, res, next) => {
-    console.error(err.stack);
-    res.status(500).send('Something broke!');
+  console.error(err.stack);
+  res.status(500).send('Something broke!');
 });
+
 
 export const startServer = async () => {
     const PORT = process.env.PORT || 5000;
