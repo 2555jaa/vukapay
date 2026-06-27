@@ -1,21 +1,19 @@
 import axios from 'axios'
 
 const apiBaseUrl = (() => {
-  const configured = import.meta.env.VITE_API_BASE_URL
-  if (configured) return configured
-
-  // Android Emulator (optional convenience)
-  // 10.0.2.2 maps to the host machine from the emulator.
-  if (typeof navigator !== 'undefined' && navigator.userAgent?.includes('Android')) {
-    return 'http://10.0.2.2:5000'
+  // Production builds: always use the live Render backend URL.
+  if (import.meta.env.PROD) {
+    return 'https://vukapay.onrender.com'
   }
 
-  // Dev fallback (Vite proxy handles /api -> localhost:5000)
+  // Development web: use the Vite proxy.
+  // (Avoid emulator/localhost fallbacks so production Android never reaches localhost.)
   return '/api'
 })()
 
+
 const api = axios.create({
-  baseURL: apiBaseUrl,
+  baseURL: `${apiBaseUrl}/api`,
   headers: {
     'Content-Type': 'application/json',
   },
