@@ -1,0 +1,46 @@
+{
+  "name": "vuka-pay-client",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "cap:sync:android": "npm run build && npx cap sync android",
+    "cap:open:android": "npx cap open android",
+    "build:apk": "npm run build && npx cap sync android && cd android && .\\gradlew assembleDebug && cd ..",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/preferences": "^7.0.2",
+    "@sentry/react": "^10.68.0",
+    "axios": "^1.18.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router": "^8.3.0",
+    "react-router-dom": "^7.18.1"
+  },
+  "overrides": {
+    "brace-expansion": "^2.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3",
+    "@eslint/js": "^9.39.5",
+    "@tailwindcss/vite": "^4.1.10",
+    "@testing-library/react": "^16.3.2",
+    "@vitejs/plugin-react": "^4.6.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.3",
+    "jsdom": "^29.1.1",
+    "tailwindcss": "^4.1.10",
+    "typescript": "^7.0.2",
+    "vite": "^6.3.5",
+    "vitest": "^4.1.10"
+  }
+}
