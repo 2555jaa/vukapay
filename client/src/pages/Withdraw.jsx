@@ -1,20 +1,22 @@
 import { useState, useEffect } from 'react'
-import api from '../services/api.js'
+import withdrawService from '../services/withdrawService.js'
+import { useAuth } from '../hooks/useAuth.js'
 import CurrencySelector from '../components/CurrencySelector.jsx'
 
 const EXCHANGE_RATES = {
-  TSH: 1,
-  KSH: 0.086,
+  TZS: 1,
+  KES: 0.086,
   UGX: 0.00027,
   RWF: 0.00084,
 }
 
 function Withdraw({ currentUser, balance, onBalanceUpdate, onNavigate, onTransactionCreated }) {
+  const { refresh } = useAuth()
   const [formData, setFormData] = useState({
     amount: '',
     provider: 'mpesa',
     phone: '',
-    currency: currentUser?.currency || 'TSH',
+    currency: currentUser?.currency || 'TZS',
   })
   const [withdrawStatus, setWithdrawStatus] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -44,56 +46,65 @@ function Withdraw({ currentUser, balance, onBalanceUpdate, onNavigate, onTransac
       return
     }
 
-    const amount = Number(formData.amount)
-    if (amount <= 0) {
+    const amountNumber = Number(String(formData.amount).replace(/,/g, ''))
+    if (isNaN(amountNumber) || amountNumber <= 0) {
       setWithdrawStatus('Amount must be greater than 0.')
       setIsLoading(false)
       return
     }
 
-    if (amount > balance) {
-      setWithdrawStatus('Insufficient balance.')
+    // balance is passed in cents, amountNumber is in base currency units
+    if (balance !== null && balance !== undefined && amountNumber > balance / 100) {
+      setWithdrawStatus('Insufficient funds.')
       setIsLoading(false)
       return
     }
 
     try {
-      const { data } = await api.post('/transactions/payout', {
-        amount: Math.round(amount),
+      const response = await withdrawService.withdraw({
+        amount: Math.round(amountNumber),
         provider: formData.provider,
         phone: formData.phone,
         currency: formData.currency,
       })
 
-      if (!data) {
-        setWithdrawStatus('Withdrawal failed.')
-        return
+      const data = response?.data
+
+      if (typeof refresh === 'function') {
+        await refresh()
       }
 
-      if (typeof onBalanceUpdate === 'function') {
+      if (typeof onBalanceUpdate === 'function' && data?.newBalance !== undefined) {
         onBalanceUpdate(data.newBalance)
       }
 
       if (typeof onTransactionCreated === 'function') {
         onTransactionCreated({
-          id: data.transactionId || Date.now(),
+          id: data?.transactionId || Date.now(),
           name: `${formData.provider.toUpperCase()} withdrawal`,
           phone: formData.phone,
-          amount,
+          amount: amountNumber,
           type: 'withdrawal',
           status: 'Completed',
           time: 'Just now',
         })
       }
 
-      setWithdrawStatus(`✓ Withdrawal of ${formData.currency} ${amount.toLocaleString()} successful!`)
-      setFormData({ amount: '', provider: 'mpesa', phone: '', currency: currentUser?.currency || 'TSH' })
+      setWithdrawStatus(`✓ Withdrawal of ${formData.currency} ${amountNumber.toLocaleString()} initiated!`)
+      setFormData({ amount: '', provider: 'mpesa', phone: '', currency: currentUser?.currency || 'TZS' })
 
       setTimeout(() => {
-        onNavigate('dashboard')
+        if (typeof onNavigate === 'function') {
+          onNavigate('dashboard')
+        }
       }, 2000)
     } catch (error) {
-      setWithdrawStatus(error?.response?.data?.message || 'Could not reach server. Please try again.')
+      const errorMsg =
+        error?.response?.data?.message ||
+        error?.response?.data?.error ||
+        error?.message ||
+        'Could not complete withdrawal. Please try again.'
+      setWithdrawStatus(errorMsg)
     } finally {
       setIsLoading(false)
     }
@@ -191,11 +202,11 @@ function Withdraw({ currentUser, balance, onBalanceUpdate, onNavigate, onTransac
       </form>
 
       <div className="mt-5 rounded-3xl bg-[#f3faf9] p-4 text-sm text-[#526c69]">
-        <p className="font-semibold">Exchange Rates (to TSH):</p>
+        <p className="font-semibold">Exchange Rates (to TZS):</p>
         <div className="mt-2 grid gap-2">
-          <p>• 1 KES = {(1 / EXCHANGE_RATES.KSH).toFixed(2)} TSH</p>
-          <p>• 1 UGX = {(1 / EXCHANGE_RATES.UGX).toFixed(2)} TSH</p>
-          <p>• 1 RWF = {(1 / EXCHANGE_RATES.RWF).toFixed(2)} TSH</p>
+          <p>• 1 KES = {(1 / EXCHANGE_RATES.KES).toFixed(2)} TZS</p>
+          <p>• 1 UGX = {(1 / EXCHANGE_RATES.UGX).toFixed(2)} TZS</p>
+          <p>• 1 RWF = {(1 / EXCHANGE_RATES.RWF).toFixed(2)} TZS</p>
         </div>
       </div>
     </section>

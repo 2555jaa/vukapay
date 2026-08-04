@@ -14,8 +14,12 @@ const Withdraw = React.lazy(() => import('../pages/Withdraw.jsx'))
 
 function LoadingFallback() {
   return (
-    <div className="app-card shell-blur rounded-4xl p-5 text-center">
-      <p className="text-sm font-semibold text-[#0b8d7f]">Loading...</p>
+    <div className="app-card shell-blur rounded-4xl p-5 text-center min-h-[480px] flex flex-col items-center justify-center">
+      <div className="relative h-12 w-12">
+        <div className="absolute inset-0 rounded-full border-4 border-[#0b8d7f]/20"></div>
+        <div className="absolute inset-0 rounded-full border-4 border-t-[#0b8d7f] animate-spin"></div>
+      </div>
+      <p className="mt-4 text-sm font-semibold text-[#0b8d7f] animate-pulse">Loading...</p>
     </div>
   )
 }

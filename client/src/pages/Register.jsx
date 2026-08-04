@@ -5,9 +5,10 @@ function Register({ authError, authLoading, onNavigate, onRegister }) {
 	const [formData, setFormData] = useState({
 		firstName: '',
 		lastName: '',
-		contact: '',
+		email: '',
+		phone: '',
 		pin: '',
-		currency: 'TSH',
+		currency: 'TZS',
 	})
 
 	const handleChange = (event) => {
@@ -24,7 +25,7 @@ function Register({ authError, authLoading, onNavigate, onRegister }) {
 	}
 
 	return (
-		<section className="app-card shell-blur rounded-4xl p-5">
+		<section className="app-card shell-blur rounded-4xl p-5 w-full">
 			<p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#66817e]">Create account</p>
 			<h2 className="mt-2 text-2xl font-semibold text-[#071d2b]">Open a new wallet</h2>
 
@@ -51,15 +52,30 @@ function Register({ authError, authLoading, onNavigate, onRegister }) {
 					</label>
 				</div>
 
-				<label className="grid gap-2 text-sm font-semibold text-[#526c69]">
-					Email or phone
-					<input
-						name="contact"
-						value={formData.contact}
-						onChange={handleChange}
-						className="rounded-2xl border border-[#dcecea] bg-white px-4 py-3 outline-none focus:border-[#129c8f]"
-					/>
-				</label>
+				<div className="grid gap-4 sm:grid-cols-2">
+					<label className="grid gap-2 text-sm font-semibold text-[#526c69]">
+						Email
+						<input
+							name="email"
+							type="email"
+							value={formData.email}
+							onChange={handleChange}
+							className="rounded-2xl border border-[#dcecea] bg-white px-4 py-3 outline-none focus:border-[#129c8f]"
+						/>
+					</label>
+
+					<label className="grid gap-2 text-sm font-semibold text-[#526c69]">
+						Phone
+						<input
+							name="phone"
+							type="tel"
+							value={formData.phone}
+							onChange={handleChange}
+							className="rounded-2xl border border-[#dcecea] bg-white px-4 py-3 outline-none focus:border-[#129c8f]"
+							placeholder="+250..."
+						/>
+					</label>
+				</div>
 
 				<label className="grid gap-2 text-sm font-semibold text-[#526c69]">
 					PIN

@@ -60,7 +60,7 @@ function ResetPassword({ authError, authLoading, onNavigate, onForgot, onResetPa
   }
 
   return (
-    <section className="app-card shell-blur rounded-4xl p-5">
+    <section className="app-card shell-blur rounded-4xl p-5 w-full">
       <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#66817e]">Security</p>
       <h2 className="mt-2 text-2xl font-semibold text-[#071d2b]">Reset your PIN</h2>
 

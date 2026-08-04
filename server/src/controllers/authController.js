@@ -36,19 +36,23 @@ const REFRESH_MAX_AGE = 7 * 24 * 60 * 60 * 1000; // 7 days
 // ---------------------------------------------------------------------------
 // Token helpers
 // ---------------------------------------------------------------------------
-const signAccessToken = (user) =>
-  jwt.sign(
+const signAccessToken = (user) => {
+  const secret = process.env.JWT_SECRET || 'vukapay_jwt_secret_dev_key_2026';
+  return jwt.sign(
     { userId: user.id, id: user.id, email: user.email, role: user.role || 'user' },
-    process.env.JWT_SECRET,
+    secret,
     { expiresIn: '15m' },
   );
+};
 
-const signRefreshToken = (user) =>
-  jwt.sign(
+const signRefreshToken = (user) => {
+  const secret = process.env.JWT_REFRESH_SECRET || 'vukapay_jwt_refresh_secret_dev_key_2026';
+  return jwt.sign(
     { userId: user.id, id: user.id },
-    process.env.JWT_REFRESH_SECRET,
+    secret,
     { expiresIn: '7d' },
   );
+};
 
 const setAuthCookies = (res, user) => {
   res.cookie('access_token',  signAccessToken(user),  cookieOptions(ACCESS_MAX_AGE));
@@ -167,7 +171,7 @@ export const login = async (req, res) => {
       [identifier, identifier],
     );
 
-    if (!user) {
+    if (!user || !user.password_hash) {
       // Return identical message to prevent user enumeration
       return res.status(401).json({ message: 'Invalid credentials.' });
     }
@@ -180,7 +184,7 @@ export const login = async (req, res) => {
       });
     }
 
-    if (user.account_status !== 'active') {
+    if (user.account_status && user.account_status !== 'active') {
       return res.status(403).json({ message: 'Your account has been disabled. Please contact support.' });
     }
 
@@ -218,12 +222,12 @@ export const login = async (req, res) => {
 
     setAuthCookies(res, user);
 
-    return res.json({
+    return res.status(200).json({
       message: 'Login successful',
       user: publicUser(user),
     });
   } catch (error) {
-    console.error('[Auth Error]:', error);
+    console.error('[Login Error]:', error);
     return res.status(500).json({ message: 'Server error during login' });
   }
 };

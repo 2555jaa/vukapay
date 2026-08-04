@@ -24,51 +24,67 @@ export const securityHeaders = helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
 })
 
-export const generalLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 100,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { message: 'Too many requests. Please try again later.' },
-})
+// Completely bypass all rate limits in development mode
+const isDev = process.env.NODE_ENV !== 'production'
+const devBypass = (req, res, next) => next()
 
-export const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: process.env.NODE_ENV === 'development' ? 1000 : 10,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { message: 'Too many attempts. Please try again later.' },
-})
+export const generalLimiter = isDev
+  ? devBypass
+  : rateLimit({
+      windowMs: 15 * 60 * 1000,
+      limit: 100,
+      standardHeaders: true,
+      legacyHeaders: false,
+      message: { message: 'Too many requests. Please try again later.' },
+    })
 
-export const sendMoneyLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 20,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { message: 'Too many requests. Please try again later.' },
-})
+export const authLimiter = isDev
+  ? devBypass
+  : rateLimit({
+      windowMs: 15 * 60 * 1000,
+      limit: 10,
+      standardHeaders: true,
+      legacyHeaders: false,
+      message: { message: 'Too many attempts. Please try again later.' },
+    })
 
-export const adminLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 120,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { message: 'Too many admin requests. Please try again later.' },
-})
+export const sendMoneyLimiter = isDev
+  ? devBypass
+  : rateLimit({
+      windowMs: 15 * 60 * 1000,
+      limit: 20,
+      standardHeaders: true,
+      legacyHeaders: false,
+      message: { message: 'Too many requests. Please try again later.' },
+    })
 
-export const adminAuthLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 5,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { message: 'Too many admin login attempts. Please try again later.' },
-})
+export const adminLimiter = isDev
+  ? devBypass
+  : rateLimit({
+      windowMs: 15 * 60 * 1000,
+      limit: 120,
+      standardHeaders: true,
+      legacyHeaders: false,
+      message: { message: 'Too many admin requests. Please try again later.' },
+    })
+
+export const adminAuthLimiter = isDev
+  ? devBypass
+  : rateLimit({
+      windowMs: 15 * 60 * 1000,
+      limit: 5,
+      standardHeaders: true,
+      legacyHeaders: false,
+      message: { message: 'Too many admin login attempts. Please try again later.' },
+    })
 
 // Tight limiter for forgot-password requests — prevents token enumeration / flooding.
-export const resetLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 3,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { message: 'Too many reset requests. Please wait 15 minutes and try again.' },
-})
+export const resetLimiter = isDev
+  ? devBypass
+  : rateLimit({
+      windowMs: 15 * 60 * 1000,
+      limit: 3,
+      standardHeaders: true,
+      legacyHeaders: false,
+      message: { message: 'Too many reset requests. Please wait 15 minutes and try again.' },
+    })

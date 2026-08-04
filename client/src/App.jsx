@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { ToastContainer } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 import Navbar from './components/Navbar.jsx'
 import Sidebar from './components/Sidebar.jsx'
 import AppRoutes from './routes/AppRoutes.jsx'
@@ -8,6 +10,7 @@ import AuthProvider from './context/AuthContext.jsx'
 import { useAuth } from './hooks/useAuth.js'
 import authService from './services/authService.js'
 import transactionService from './services/transactionService.js'
+import userService from './services/userService.js'
 
 import './App.css'
 
@@ -129,11 +132,13 @@ function UserAppInner() {
   }
 
   const handleSettingChange = (setting, value) => {
-    setUserSettings((current) => ({
-      ...current,
-      [setting]: value,
-    }))
-    // Here you could also add an API call to persist the setting on the backend
+    setUserSettings((current) => {
+      const updated = { ...current, [setting]: value }
+      userService.updateSettings(updated).catch((err) => {
+        console.error('Failed to persist settings:', err)
+      })
+      return updated
+    })
   }
 
   const normalizeContact = (value) => value.replace(/\s/g, '').trim().toLowerCase()
@@ -155,23 +160,23 @@ function UserAppInner() {
       })
   }
 
-  const handleRegister = ({ firstName, lastName, contact, pin, currency }) => {
-    const normalizedContact = normalizeContact(contact)
+  const handleRegister = ({ firstName, lastName, email, phone, pin, currency }) => {
+    const normalizedEmail = email ? email.trim().toLowerCase() : ''
+    const normalizedPhone = phone ? normalizeContact(phone) : ''
  
-    if (!firstName.trim() || !lastName.trim() || !normalizedContact || pin.length < 4) {
-      setAuthError('Fill in your name, contact, and a PIN with at least 4 digits.')
+    if (!firstName.trim() || !lastName.trim() || (!normalizedEmail && !normalizedPhone) || pin.length < 4) {
+      setAuthError('Fill in your name, email or phone, and a PIN with at least 4 digits.')
       return
     }
 
-    const isEmail = normalizedContact.includes('@')
     const payload = {
       full_name: `${firstName.trim()} ${lastName.trim()}`,
       password: pin,
       currency: currency,
     }
 
-    if (isEmail) payload.email = normalizedContact;
-    else payload.phone = normalizedContact;
+    if (normalizedEmail) payload.email = normalizedEmail;
+    if (normalizedPhone) payload.phone = normalizedPhone;
 
     setAuthLoading(true)
     setAuthError('')
@@ -256,10 +261,14 @@ function UserAppInner() {
 
   if (isSyncingSession) {
     return (
-      <div className={`min-h-screen bg-[radial-gradient(circle_at_82%_0%,rgba(18,156,143,0.16),transparent_30%),linear-gradient(180deg,#f3faf9_0%,#edf5f4_52%,#f8fbfb_100%)] px-4 py-4 text-[#071d2b] transition-colors sm:px-6 lg:px-8 ${theme === 'dark' ? 'theme-dark' : 'theme-light'}`}>
-        <main className="mx-auto flex min-h-[calc(100vh-2rem)] max-w-xl flex-col justify-center gap-4">
-          <section className="app-card shell-blur rounded-4xl p-5 text-center">
-            <p className="text-sm font-semibold text-[#0b8d7f]">Restoring your session...</p>
+      <div className={`min-h-screen w-full overflow-x-hidden flex flex-col items-center justify-center bg-[radial-gradient(circle_at_82%_0%,rgba(18,156,143,0.16),transparent_30%),linear-gradient(180deg,#f3faf9_0%,#edf5f4_52%,#f8fbfb_100%)] px-4 py-8 text-[#071d2b] transition-colors sm:px-6 lg:px-8 ${theme === 'dark' ? 'theme-dark' : 'theme-light'}`}>
+        <main className="w-full max-w-md mx-auto flex flex-col justify-center space-y-6">
+          <section className="app-card shell-blur rounded-4xl p-5 text-center min-h-[480px] flex flex-col items-center justify-center">
+            <div className="relative h-12 w-12">
+              <div className="absolute inset-0 rounded-full border-4 border-[#0b8d7f]/20"></div>
+              <div className="absolute inset-0 rounded-full border-4 border-t-[#0b8d7f] animate-spin"></div>
+            </div>
+            <p className="mt-4 text-sm font-semibold text-[#0b8d7f] animate-pulse">Restoring your session...</p>
           </section>
         </main>
       </div>
@@ -268,9 +277,9 @@ function UserAppInner() {
 
   if (!isAuthenticated) {
     return (
-      <div className={`min-h-screen bg-[radial-gradient(circle_at_82%_0%,rgba(18,156,143,0.16),transparent_30%),linear-gradient(180deg,#f3faf9_0%,#edf5f4_52%,#f8fbfb_100%)] px-4 py-4 text-[#071d2b] transition-colors sm:px-6 lg:px-8 ${theme === 'dark' ? 'theme-dark' : 'theme-light'}`}>
-        <main className="mx-auto flex min-h-[calc(100vh-2rem)] max-w-xl flex-col justify-center gap-4">
-          <header className="app-card shell-blur flex items-center justify-between rounded-4xl px-5 py-4">
+      <div className={`min-h-screen w-full overflow-x-hidden flex flex-col items-center justify-center bg-[radial-gradient(circle_at_82%_0%,rgba(18,156,143,0.16),transparent_30%),linear-gradient(180deg,#f3faf9_0%,#edf5f4_52%,#f8fbfb_100%)] px-4 py-8 text-[#071d2b] transition-colors sm:px-6 lg:px-8 ${theme === 'dark' ? 'theme-dark' : 'theme-light'}`}>
+        <main className="w-full max-w-md mx-auto flex flex-col justify-center space-y-6">
+          <header className="app-card shell-blur flex items-center justify-between rounded-4xl px-5 py-4 w-full">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#66817e]">Vuka Pay</p>
               <h1 className="mt-1 text-2xl font-bold text-[#071d2b]">
@@ -360,6 +369,7 @@ function UserAppInner() {
 function UserApp() {
   return (
     <AuthProvider>
+      <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} newestOnTop closeOnClick rtl={false} pauseOnFocusLoss draggable pauseOnHover theme="colored" />
       <UserAppInner />
     </AuthProvider>
   )

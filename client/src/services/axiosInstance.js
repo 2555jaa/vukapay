@@ -29,21 +29,24 @@ const api = axios.create({
   withCredentials: true,
 })
 
-// ---------------------------------------------------------------------------
-// Response interceptor — handle expired / missing session
-// ---------------------------------------------------------------------------
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error?.response?.status === 401) {
       // The HttpOnly cookie has expired or is missing.
-      // Redirect to login — the AuthContext will clean up React state
-      // once it mounts and finds the /me endpoint returning 401.
-      if (typeof window !== 'undefined') {
-        try {
-          window.location.assign('/login')
-        } catch {
-          // ignore navigation errors in non-browser environments
+      // If we are already on an auth-related endpoint (e.g. checking session /auth/me,
+      // logging in /auth/login), we do NOT redirect. The client code handles these errors.
+      // Otherwise, redirect the user back to the root page to sign in again.
+      const requestUrl = error.config?.url || ''
+      const isAuthRequest = requestUrl.includes('/auth/')
+
+      if (!isAuthRequest) {
+        if (typeof window !== 'undefined') {
+          try {
+            window.location.href = '/'
+          } catch {
+            // ignore navigation errors in non-browser environments
+          }
         }
       }
     }

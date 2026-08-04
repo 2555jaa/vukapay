@@ -99,9 +99,9 @@ export const sendMoney = async (req, res) => {
 
       const txRef = `P2P-${Date.now()}-${sender.id}`
       const insertResult = await tx.run(
-        `INSERT INTO transactions (sender_id, receiver_id, amount, fee, status, note, tx_ref, type)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        [sender.id, receiver.id, safeAmount, fee, 'completed', note || null, txRef, 'transfer'],
+        `INSERT INTO transactions (sender_id, receiver_id, amount, status, note, tx_ref, type)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [sender.id, receiver.id, safeAmount, 'completed', note || null, txRef, 'transfer'],
       )
 
       const transaction = await tx.get('SELECT * FROM transactions WHERE id = ?', [insertResult.insertId])
